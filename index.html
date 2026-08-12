@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FalsePoint — Find what others overlook.</title>
+<style>
+:root{
+  --bg:#f5f4ef;
+  --ink:#11110f;
+  --muted:#77756e;
+  --line:#d8d6ce;
+  --accent:#ff5a1f;
+  --dark:#0b0b0a;
+  --max:1380px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.nav{
+  position:fixed;z-index:20;top:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 34px;mix-blend-mode:difference;color:white;
+}
+.logo{font-size:15px;font-weight:800;letter-spacing:.08em}
+.navlinks{display:flex;gap:28px;font-size:13px}
+.navlinks a{opacity:.8;transition:.25s}.navlinks a:hover{opacity:1}
+.menu{display:none}
+.hero{
+  min-height:100vh;position:relative;display:flex;align-items:center;
+  overflow:hidden;padding:120px 7vw 70px;
+}
+#field{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.hero-content{position:relative;z-index:2;max-width:920px;pointer-events:none}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:30px}
+h1{
+  margin:0;font-size:clamp(64px,9.5vw,148px);line-height:.88;
+  letter-spacing:-.075em;font-weight:650;
+}
+h1 .accent{color:var(--accent)}
+.hero-copy{
+  margin-top:40px;max-width:560px;font-size:18px;line-height:1.55;color:#4d4b46
+}
+.hero-meta{
+  margin-top:28px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#8a8880
+}
+.scroll{
+  position:absolute;bottom:30px;left:7vw;font-size:11px;text-transform:uppercase;
+  letter-spacing:.12em;color:#77756e
+}
+.reveal{
+  opacity:0;transform:translateY(35px);transition:opacity .9s ease,transform .9s ease
+}
+.reveal.visible{opacity:1;transform:none}
+.statement{
+  min-height:88vh;display:flex;align-items:center;padding:120px 10vw;
+  border-top:1px solid var(--line)
+}
+.statement h2{
+  margin:0;max-width:1100px;font-size:clamp(52px,8vw,122px);
+  line-height:.92;letter-spacing:-.065em;font-weight:580
+}
+.statement h2 span{color:var(--accent)}
+.statement p{max-width:480px;margin:42px 0 0;font-size:18px;line-height:1.6;color:var(--muted)}
+.principle{padding:120px 6vw;border-top:1px solid var(--line)}
+.grid{
+  display:grid;grid-template-columns:1fr 1.25fr;gap:9vw;align-items:center;
+}
+.kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:25px}
+.big{
+  font-size:clamp(48px,6.5vw,96px);line-height:.94;letter-spacing:-.065em;margin:0;font-weight:580
+}
+.big em{font-style:normal;color:var(--accent)}
+.principle-copy{font-size:17px;line-height:1.65;color:var(--muted);max-width:500px}
+.system{
+  position:relative;height:620px;border:1px solid var(--line);overflow:hidden;background:#eeece5;
+}
+.system canvas{width:100%;height:100%}
+.system-label{
+  position:absolute;left:22px;top:20px;font:11px ui-monospace,SFMono-Regular,monospace;
+  color:#88867e;letter-spacing:.08em
+}
+.system-caption{
+  position:absolute;left:22px;bottom:20px;right:22px;display:flex;justify-content:space-between;
+  font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:#77756e
+}
+.build{background:var(--dark);color:#f4f2eb;padding:150px 7vw}
+.build-grid{display:grid;grid-template-columns:1fr 1fr;gap:8vw}
+.build h2{font-size:clamp(62px,8vw,120px);line-height:.88;letter-spacing:-.07em;margin:0;font-weight:580}
+.build h2 span{color:var(--accent)}
+.build-intro{font-size:21px;line-height:1.5;max-width:560px;color:#aaa79e;margin-top:15px}
+.steps{margin-top:100px;border-top:1px solid #33312d}
+.step{
+  display:grid;grid-template-columns:80px 1fr 1.3fr;gap:30px;
+  padding:30px 0;border-bottom:1px solid #33312d;align-items:start;
+  transition:.35s
+}
+.step:hover{padding-left:15px}
+.step-num{font:12px ui-monospace,SFMono-Regular,monospace;color:#77746c}
+.step h3{font-size:26px;margin:0;font-weight:500}
+.step p{margin:0;color:#8f8c84;line-height:1.55}
+.companies{padding:140px 6vw;border-top:1px solid var(--line)}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:70px}
+.section-head h2{font-size:clamp(50px,7vw,100px);letter-spacing:-.07em;line-height:.9;margin:0;font-weight:580}
+.section-head p{max-width:330px;color:var(--muted);line-height:1.5}
+.company{
+  display:grid;grid-template-columns:70px 1fr 1fr auto;gap:25px;align-items:center;
+  padding:35px 0;border-top:1px solid var(--line);transition:.35s
+}
+.company:last-child{border-bottom:1px solid var(--line)}
+.company:hover{padding-left:18px;background:#eceae3}
+.company-no{font:11px ui-monospace,SFMono-Regular,monospace;color:#99978f}
+.company h3{font-size:48px;letter-spacing:-.055em;margin:0;font-weight:560}
+.company .tag{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.company p{color:var(--muted);margin:0;line-height:1.45}
+.arrow{font-size:25px}
+.origin{background:#e9e7df;padding:150px 7vw}
+.origin h2{font-size:clamp(58px,8vw,125px);line-height:.88;letter-spacing:-.075em;margin:0;max-width:1000px;font-weight:580}
+.origin h2 span{color:var(--accent)}
+.origin-body{display:grid;grid-template-columns:1fr 1fr;gap:10vw;margin-top:80px}
+.origin-body p{font-size:18px;line-height:1.65;color:#595750;max-width:560px}
+.falsepoint{
+  min-height:100vh;background:#10100f;color:#f5f3ec;display:flex;align-items:center;
+  justify-content:center;position:relative;overflow:hidden;text-align:center
+}
+#network{position:absolute;inset:0;width:100%;height:100%}
+.falsepoint-content{position:relative;z-index:2;pointer-events:none}
+.falsepoint-content .small{font:11px ui-monospace,SFMono-Regular,monospace;color:#8e8b82;letter-spacing:.12em;text-transform:uppercase}
+.falsepoint h2{font-size:clamp(65px,9vw,145px);line-height:.86;letter-spacing:-.08em;margin:22px 0;font-weight:580}
+.falsepoint h2 span{color:var(--accent)}
+.philosophy{padding:150px 7vw}
+.philosophy h2{font-size:clamp(56px,7vw,110px);letter-spacing:-.07em;line-height:.9;margin:0 0 90px;font-weight:580}
+.belief{display:grid;grid-template-columns:70px 1fr;border-top:1px solid var(--line);padding:30px 0}
+.belief:last-child{border-bottom:1px solid var(--line)}
+.belief-num{font:11px ui-monospace,SFMono-Regular,monospace;color:#99978f}
+.belief-text{font-size:clamp(25px,3vw,45px);letter-spacing:-.035em;max-width:950px}
+.ai{background:#11110f;color:#f4f2eb;padding:150px 7vw}
+.ai h2{font-size:clamp(60px,8vw,125px);line-height:.88;letter-spacing:-.075em;margin:0;max-width:1000px;font-weight:580}
+.ai h2 span{color:var(--accent)}
+.ai p{font-size:20px;color:#9d9a91;line-height:1.55;max-width:620px;margin-top:55px}
+.build-with{padding:150px 7vw;text-align:center}
+.build-with h2{font-size:clamp(62px,9vw,145px);line-height:.86;letter-spacing:-.08em;margin:0;font-weight:580}
+.build-with h2 span{color:var(--accent)}
+.actions{display:flex;justify-content:center;gap:12px;margin-top:55px;flex-wrap:wrap}
+.btn{
+  border:1px solid var(--ink);padding:15px 24px;font-size:12px;text-transform:uppercase;
+  letter-spacing:.1em;background:transparent;transition:.3s
+}
+.btn:hover{background:var(--ink);color:var(--bg)}
+.footer{background:#0b0b0a;color:#f3f1e9;padding:100px 7vw 35px}
+.footer-top{display:flex;justify-content:space-between;gap:30px}
+.footer h2{font-size:clamp(60px,9vw,145px);line-height:.82;letter-spacing:-.08em;margin:0;font-weight:580}
+.footer h2 span{color:var(--accent)}
+.footer-links{display:flex;gap:45px;align-items:flex-end}
+.footer-links a{font-size:12px;color:#99968e}
+.footer-bottom{margin-top:100px;padding-top:20px;border-top:1px solid #2d2c29;display:flex;justify-content:space-between;color:#66635d;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+@media(max-width:800px){
+  .nav{padding:18px 20px}.navlinks{display:none}.menu{display:block}
+  .hero{padding:110px 20px 60px}.hero-content{max-width:100%}
+  .statement{padding:100px 20px;min-height:75vh}
+  .principle,.companies,.philosophy,.ai,.build-with,.origin{padding:100px 20px}
+  .grid,.build-grid,.origin-body{grid-template-columns:1fr}
+  .system{height:470px}
+  .company{grid-template-columns:40px 1fr auto}.company p{display:none}.company h3{font-size:36px}
+  .company .tag{display:none}
+  .step{grid-template-columns:45px 1fr}.step p{grid-column:2}
+  .section-head{display:block}.section-head p{margin-top:30px}
+  .footer{padding:80px 20px 25px}.footer-top{display:block}.footer-links{margin-top:60px;gap:25px;flex-wrap:wrap}
+  .footer-bottom{margin-top:70px}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <a class="logo" href="#">FALSEPOINT</a>
+  <div class="navlinks">
+    <a href="#companies">Companies</a><a href="#thinking">Thinking</a><a href="#about">About</a><a href="#careers">Careers</a>
+  </div>
+  <div class="menu">☰</div>
+</nav>
+
+<section class="hero">
+  <canvas id="field"></canvas>
+  <div class="hero-content">
+    <div class="eyebrow">FalsePoint / Independent Technology Company</div>
+    <h1>Find what<br>others <span class="accent">overlook.</span></h1>
+    <p class="hero-copy">We find the problems hiding in plain sight — and build around them.</p>
+    <div class="hero-meta">Healthcare · Finance · Enterprise · More to come</div>
+  </div>
+  <div class="scroll">Scroll to investigate ↓</div>
+</section>
+
+<section class="statement reveal" id="thinking">
+  <div>
+    <h2>The obvious is rarely the whole <span>story.</span></h2>
+    <p>The biggest opportunities often hide inside problems people have learned to accept.</p>
+  </div>
+</section>
+
+<section class="principle" id="about">
+  <div class="grid">
+    <div class="reveal">
+      <div class="kicker">01 — The FalsePoint principle</div>
+      <h2 class="big">We look where everyone else <em>stopped looking.</em></h2>
+      <p class="principle-copy">A problem becomes interesting when people stop questioning it. We look for the overlooked point — the gap, assumption, bottleneck or decision that everyone has learned to work around.</p>
+    </div>
+    <div class="system reveal">
+      <canvas id="system"></canvas>
+      <div class="system-label">LIVE / SIGNAL MAP</div>
+      <div class="system-caption"><span>Noise → Signal</span><span>Move cursor</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="build">
+  <div class="build-grid">
+    <div><div class="kicker">02 — What we do</div><h2>We build<br><span>companies.</span></h2></div>
+    <p class="build-intro">Not consulting. Not another collection of AI features. We find a problem worth obsessing over, understand why it persists, and build technology around it.</p>
+  </div>
+  <div class="steps">
+    <div class="step"><div class="step-num">01</div><h3>Find</h3><p>A problem worth obsessing over.</p></div>
+    <div class="step"><div class="step-num">02</div><h3>Understand</h3><p>Why everyone else has accepted it.</p></div>
+    <div class="step"><div class="step-num">03</div><h3>Build</h3><p>Technology that changes the equation.</p></div>
+    <div class="step"><div class="step-num">04</div><h3>Scale</h3><p>When the problem proves bigger than expected.</p></div>
+  </div>
+</section>
+
+<section class="companies" id="companies">
+  <div class="section-head">
+    <h2>Companies.</h2>
+    <p>Different problems. Same belief. Each company starts with a point most people have learned to overlook.</p>
+  </div>
+  <a class="company" href="#">
+    <div class="company-no">01</div><h3>Aivana</h3><div><div class="tag">Healthcare</div><p>Decision intelligence for clinical and insurance workflows.</p></div><div class="arrow">↗</div>
+  </a>
+  <a class="company" href="#">
+    <div class="company-no">02</div><h3>Future</h3><div><div class="tag">Finance</div><p>A placeholder for the next overlooked problem.</p></div><div class="arrow">↗</div>
+  </a>
+  <a class="company" href="#">
+    <div class="company-no">03</div><h3>Next</h3><div><div class="tag">Enterprise</div><p>More problems worth building around.</p></div><div class="arrow">↗</div>
+  </a>
+</section>
+
+<section class="origin">
+  <div class="kicker">03 — Where we started</div>
+  <h2>We started where <span>mistakes cost more.</span></h2>
+  <div class="origin-body">
+    <p>Healthcare taught us something: the hardest problems aren't always the biggest ones. Sometimes they're the small gaps between systems, people, information and decisions.</p>
+    <p>That first company became our proving ground. FalsePoint isn't a healthcare company. Healthcare is simply where the first FalsePoint became impossible to ignore.</p>
+  </div>
+</section>
+
+<section class="falsepoint">
+  <canvas id="network"></canvas>
+  <div class="falsepoint-content">
+    <div class="small">THE MOMENT</div>
+    <h2>Everyone was<br>looking <span>here.</span></h2>
+    <div class="small">Move your cursor. Find the point.</div>
+  </div>
+</section>
+
+<section class="philosophy">
+  <div class="kicker">04 — What we believe</div>
+  <h2>Different problems.<br>Same <span style="color:var(--accent)">belief.</span></h2>
+  <div class="belief"><div class="belief-num">01</div><div class="belief-text">The best opportunities aren't always obvious.</div></div>
+  <div class="belief"><div class="belief-num">02</div><div class="belief-text">Problems people accept are often the most interesting ones.</div></div>
+  <div class="belief"><div class="belief-num">03</div><div class="belief-text">Technology is useful when it changes what is possible.</div></div>
+  <div class="belief"><div class="belief-num">04</div><div class="belief-text">Small teams can build extraordinary things.</div></div>
+  <div class="belief"><div class="belief-num">05</div><div class="belief-text">The product matters more than the presentation.</div></div>
+</section>
+
+<section class="ai">
+  <div class="kicker">05 — Technology</div>
+  <h2>AI is the tool.<br>The <span>point</span> is the problem.</h2>
+  <p>We use AI, software and whatever technology is necessary to turn overlooked problems into useful products. The technology can change. The obsession with the problem doesn't.</p>
+</section>
+
+<section class="build-with" id="careers">
+  <div class="kicker">06 — Build with us</div>
+  <h2>See something<br>everyone else <span>missed?</span></h2>
+  <div class="actions"><a class="btn" href="mailto:hello@falsepoint.com">I have a problem →</a><a class="btn" href="mailto:hello@falsepoint.com">I want to build →</a></div>
+</section>
+
+<footer class="footer">
+  <div class="footer-top">
+    <h2>Find what<br>others <span>overlook.</span></h2>
+    <div class="footer-links"><a href="#companies">Companies</a><a href="#thinking">Thinking</a><a href="#about">About</a><a href="#careers">Careers</a></div>
+  </div>
+  <div class="footer-bottom"><span>FALSEPOINT © 2026</span><span>Different problems. Same belief.</span></div>
+</footer>
+
+<script>
+const rand=(a,b)=>Math.random()*(b-a)+a;
+function setupParticles(canvas,count,dark=false){
+  const ctx=canvas.getContext('2d'); let dpr=Math.min(devicePixelRatio,2), w,h,pts=[],mx=-9999,my=-9999;
+  function resize(){w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+    pts=Array.from({length:count},()=>({x:rand(0,w),y:rand(0,h),ox:0,oy:0,vx:rand(-.08,.08),vy:rand(-.08,.08),r:rand(.35,1.2),hot:false}));
+    pts.forEach(p=>{p.ox=p.x;p.oy=p.y});
+  }
+  resize(); addEventListener('resize',resize);
+  canvas.addEventListener('pointermove',e=>{const r=canvas.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+  canvas.addEventListener('pointerleave',()=>{mx=-9999;my=-9999});
+  function frame(){
+    ctx.clearRect(0,0,w,h);
+    for(const p of pts){
+      let dx=mx-p.x,dy=my-p.y,dist=Math.hypot(dx,dy);
+      if(dist<180){p.vx+=dx/dist*.018;p.vy+=dy/dist*.018}
+      p.x+=p.vx;p.y+=p.vy;p.vx*=.992;p.vy*=.992;
+      p.vx+=(p.ox-p.x)*.0009;p.vy+=(p.oy-p.y)*.0009;
+      if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1;
+      ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=dark?'rgba(245,243,236,.22)':'rgba(20,19,17,.18)';ctx.fill();
+    }
+    // signature orange point
+    const tx=w*.69,ty=h*.47;
+    ctx.beginPath();ctx.arc(tx,ty,4.5,0,Math.PI*2);ctx.fillStyle='#ff5a1f';ctx.fill();
+    ctx.beginPath();ctx.arc(tx,ty,18+Math.sin(Date.now()/450)*4,0,Math.PI*2);ctx.strokeStyle='rgba(255,90,31,.22)';ctx.stroke();
+    requestAnimationFrame(frame);
+  } frame();
+}
+setupParticles(document.getElementById('field'),1800,false);
+
+function setupSystem(canvas){
+ const ctx=canvas.getContext('2d');let dpr=Math.min(devicePixelRatio,2),w,h,nodes=[],mx=-1,my=-1;
+ function resize(){w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+   nodes=Array.from({length:75},(_,i)=>({x:rand(20,w-20),y:rand(20,h-20),r:rand(2,4),a:rand(0,Math.PI*2)}));
+ }resize();addEventListener('resize',resize);
+ canvas.addEventListener('pointermove',e=>{let r=canvas.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+ function loop(){
+  ctx.clearRect(0,0,w,h);
+  for(let i=0;i<nodes.length;i++){let a=nodes[i];a.x+=Math.cos(a.a)*.08;a.y+=Math.sin(a.a)*.08;a.a+=.004;
+   for(let j=i+1;j<nodes.length;j++){let b=nodes[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<95){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`rgba(80,78,72,${.18*(1-d/95)})`;ctx.stroke()}}
+  }
+  let nearest=null,nd=Infinity;
+  nodes.forEach(p=>{let d=Math.hypot(mx-p.x,my-p.y);if(d<nd){nd=d;nearest=p}});
+  nodes.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='#8c8a82';ctx.fill()});
+  if(nearest&&nd<120){ctx.beginPath();ctx.arc(nearest.x,nearest.y,10,0,Math.PI*2);ctx.strokeStyle='#ff5a1f';ctx.stroke();
+    ctx.beginPath();ctx.arc(nearest.x,nearest.y,3.5,0,Math.PI*2);ctx.fillStyle='#ff5a1f';ctx.fill();
+  }
+  requestAnimationFrame(loop)
+ }loop();
+}
+setupSystem(document.getElementById('system'));
+
+function setupNetwork(canvas){
+ const ctx=canvas.getContext('2d');let dpr=Math.min(devicePixelRatio,2),w,h,pts=[],mx=-999,my=-999;
+ function resize(){w=canvas.clientWidth;h=canvas.clientHeight;canvas.width=w*dpr;canvas.height=h*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  pts=Array.from({length:110},()=>({x:rand(0,w),y:rand(0,h),vx:rand(-.12,.12),vy:rand(-.12,.12)}));
+ }resize();addEventListener('resize',resize);
+ canvas.addEventListener('pointermove',e=>{let r=canvas.getBoundingClientRect();mx=e.clientX-r.left;my=e.clientY-r.top});
+ function loop(){ctx.clearRect(0,0,w,h);
+  pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>w)p.vx*=-1;if(p.y<0||p.y>h)p.vy*=-1});
+  for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){let a=pts[i],b=pts[j],d=Math.hypot(a.x-b.x,a.y-b.y);if(d<125){ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.strokeStyle=`rgba(255,255,255,${.09*(1-d/125)})`;ctx.stroke()}}
+  let nearest=null,nd=Infinity;pts.forEach(p=>{let d=Math.hypot(mx-p.x,my-p.y);if(d<nd){nd=d;nearest=p}});
+  pts.forEach(p=>{ctx.beginPath();ctx.arc(p.x,p.y,1.3,0,Math.PI*2);ctx.fillStyle='rgba(255,255,255,.3)';ctx.fill()});
+  if(nearest&&nd<180){ctx.beginPath();ctx.arc(nearest.x,nearest.y,6,0,Math.PI*2);ctx.fillStyle='#ff5a1f';ctx.fill();
+    ctx.beginPath();ctx.arc(nearest.x,nearest.y,24+Math.sin(Date.now()/250)*5,0,Math.PI*2);ctx.strokeStyle='rgba(255,90,31,.5)';ctx.stroke()}
+  requestAnimationFrame(loop)
+ }loop();
+}
+setupNetwork(document.getElementById('network'));
+
+const observer=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('visible')}),{threshold:.12});
+document.querySelectorAll('.reveal').forEach(e=>observer.observe(e));
+</script>
+</body>
+</html>
